@@ -140,25 +140,46 @@ body{overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-
 @media(max-height:540px){#sheet:has(.treasure){padding:10px 10px 14px}#sheet:has(.treasure) h1{font-size:22px}#sheet:has(.treasure) small{display:none}.vault{height:clamp(60px,20dvh,96px)}.prize{height:112px}.prize .face{gap:2px;font-size:13px}.face .itemIcon{width:40px;height:40px}#sheet:has(.treasure) button{margin-top:10px;padding:7px 0}}
 @media(max-height:540px) and (min-width:480px) and (max-width:610px){.treasure.five .prize{width:calc((100% - 24px)/5)}}
 @media(prefers-reduced-motion:reduce){.treasure *,.vault:before,.turn .face:after{animation:none!important}.prize.turn{transform:rotateY(180deg)}}
-.phoneLandscape #controls #hold{width:var(--portrait-size);font-size:0;gap:0;position:relative;inset:auto;justify-self:end}
-.phoneLandscape #hold::before{width:min(22px,75%)}
-.phoneLandscape #hold::after{content:"";position:absolute;inset:-2px min(-2px,calc((100% - 44px)/2))}
-.phoneLandscape #veil{grid-template-rows:minmax(0,1fr);height:100dvh;overflow:hidden}
-.phoneLandscape #sheet{max-height:none;transform:scale(var(--fit,1));-webkit-text-size-adjust:100%;text-size-adjust:100%}
-.phoneLandscape #sheet:has(.loadout) p{overflow:visible}
-.phoneLandscape #sheet:has(.card){
- width:min(95vw,820px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:10px 14px 14px
+.phone #controls{
+ --size:var(--portrait-size);display:flex;align-items:center;gap:7px;
+ top:var(--hud-top);right:var(--hud-edge)
 }
-.phoneLandscape #sheet:has(.card)>:is(small,h1,p){grid-column:1/-1;margin:0}
-.phoneLandscape #sheet:has(.card) h1{font-size:22px}
-.phoneLandscape #sheet:has(.card) p{font-size:13px;line-height:1.4}
-.phoneLandscape #sheet button.itemCard{margin:0;gap:8px;padding:8px;min-height:60px}
-.phoneLandscape #sheet button.itemCard:nth-of-type(3):last-child{grid-column:1/-1;width:calc(50% - 3.5px);justify-self:center}
-@media(max-height:380px){
- .phoneLandscape #sheet:has(.card) small{display:none}
- .phoneLandscape #sheet:has(.card) h1{grid-column:1;align-self:center}
- .phoneLandscape #sheet:has(.card) p{grid-column:2;font-size:12px}
- .phoneLandscape #sheet button.itemCard{padding:5px 7px}
+.phone #controls button,.phone #controls #countdown{
+ height:var(--size);min-width:0;gap:0;padding:0;letter-spacing:0;
+ box-shadow:0 0 0 1px var(--ink),inset 0 2px #606681,inset 0 -3px #171b34
+}
+.phone #controls button{position:static;width:var(--size);font-size:0}
+.phone #controls button::before{width:60%;height:60%}
+.phone #controls #countdown{width:calc(2 * var(--size));font-size:calc(.49 * var(--size));white-space:nowrap}
+.phone #countdown::before{display:none}
+.phoneLandscape #veil{grid-template-rows:minmax(0,1fr);height:100dvh;overflow:hidden;box-sizing:border-box}
+.phoneLandscape #veil:has(.card,.loadout,.treasure){padding-top:var(--hud-bottom)}
+.phoneLandscape #sheet{max-height:none;transform:scale(var(--fit,1));-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.phoneLandscape #sheet:has(.loadout){width:min(95vw,790px);padding:7px 12px 10px}
+.phoneLandscape #sheet:has(.loadout) p{overflow:visible;margin:2px 0;font-size:12px;line-height:1.35}
+.phoneLandscape #sheet:has(.loadout) small,.phoneLandscape #sheet:has(.card) small{display:none}
+.phoneLandscape #sheet:has(.loadout) h1{margin:0;font-size:19px}
+.phoneLandscape #sheet .loadout{margin:4px 0}
+.phoneLandscape #sheet .rack{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:3px}
+.phoneLandscape #sheet .rack .slot{gap:2px}
+.phoneLandscape #sheet .slot .itemIcon{width:min(36px,6vw)}
+.phoneLandscape #sheet .gearInfo{min-height:0;padding:4px 0;line-height:1.3}
+.phoneLandscape #sheet:has(.loadout)>button{margin:0;padding:6px}
+.phoneLandscape #sheet:has(.card){
+ width:min(94vw,960px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px 12px 12px
+}
+.phoneLandscape #sheet:has(.card) h1{grid-column:1;align-self:center;margin:0;font-size:19px;letter-spacing:0}
+.phoneLandscape #sheet:has(.card) p{grid-column:2/-1;align-self:center;margin:0;font-size:13px;line-height:1.35;display:flex;justify-content:space-evenly;flex-wrap:wrap;gap:2px 12px}
+.phoneLandscape #sheet:has(.card) p br{display:none}
+.phoneLandscape #sheet:has(.card) p span{font:inherit;margin:0;color:inherit}
+.phoneLandscape #sheet button.itemCard{margin:0;gap:7px;padding:7px;min-height:56px;min-width:0}
+.phoneLandscape #sheet button.itemCard span{line-height:1.35;overflow-wrap:anywhere}
+@media(min-width:540px){
+ .phoneLandscape #sheet:has(.card:nth-of-type(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+ .phoneLandscape #sheet:has(.card:nth-of-type(4)){grid-template-columns:repeat(4,minmax(0,1fr))}
+ .phoneLandscape #sheet:has(.card:nth-of-type(3)) button.itemCard{
+  grid-template-columns:1fr;justify-items:center;align-content:center;text-align:center;min-height:88px
+ }
 }
 </style><div id="controls"><button id="hold">暂停</button><time id="countdown" aria-label="剩余时间"></time></div><div id="veil"><section id="sheet"></section></div>
 <style>#heroPhoto{display:block;width:clamp(90px,18vmin,132px);aspect-ratio:1;object-fit:cover;margin:3px auto 17px;border:3px solid #ffdb86;box-shadow:0 0 0 3px #34233c,0 0 0 5px #a76d45,0 0 26px #ffbc4a38}@media(max-height:440px){#sheet:has(#heroPhoto){width:min(94vw,550px);display:grid;grid-template-columns:28% 1fr;align-items:center;column-gap:18px;padding:18px}#heroPhoto{grid-row:1/4;width:90%;max-width:126px;margin:auto}#sheet:has(#heroPhoto) button{grid-column:1/-1}#sheet:has(#heroPhoto) p{margin:3px 0 10px}}</style><script>
@@ -1417,17 +1438,30 @@ retryBtn.onclick=()=>location.reload();
 function syncPad(){if(!touchMode)return;pad.classList.toggle('dead',!actor.hp);retryBtn.hidden=!!actor.hp;}
 const hudControls=document.getElementById('controls');
 const portraitSize=25,landscapeQuery=matchMedia('(orientation:landscape) and (max-height:600px)');
-let hudScale=1;
+let hudScale=1,hudX=9,hudY=9;
 function resize(){
  const w=screenCanvas.clientWidth,h=screenCanvas.clientHeight;
  if(!w||!h)return;
  const landscape=touchMode&&landscapeQuery.matches;
+ const phone=landscape||touchMode&&matchMedia('(orientation:portrait) and (max-width:600px)').matches;
+ document.documentElement.classList.toggle('phone',phone);
  document.documentElement.classList.toggle('phoneLandscape',landscape);
- W=clamp(round((landscape?288:360)*w/h),1,1280);H=clamp(round(W*h/w),1,474);
- if(landscape)hudControls.style.setProperty('--portrait-size',portraitSize*w/W+'px');
- const hudRight=Math.floor((hudControls.getBoundingClientRect().left-8)*W/w);
- hudScale=Math.min(1,Math.max(1,hudRight-9)/154);
- if(landscape&&hudScale<1)hudControls.style.setProperty('--portrait-size',portraitSize*hudScale*w/W+'px');
+ // Keep the same street width when phone browser bars reduce the available height.
+ W=landscape?Math.min(520,round(232*w/h)):clamp(round(360*w/h),1,1280);
+ H=clamp(round(W*h/w),1,474);
+ if(phone){
+  const edge=10,size=Math.min(46,Math.floor((w-edge*2-22)/8));
+  hudX=edge*W/w;hudY=edge*H/h;hudScale=size*W/(portraitSize*w);
+  const style=document.documentElement.style;
+  style.setProperty('--portrait-size',size+'px');
+  style.setProperty('--hud-edge',edge+'px');
+  style.setProperty('--hud-top',edge+'px');
+  style.setProperty('--hud-bottom',edge+size+'px');
+ }else{
+  hudX=9;hudY=W>=270&&W<500?13:9;
+  const hudRight=Math.floor((hudControls.getBoundingClientRect().left-8)*W/w);
+  hudScale=Math.min(1,Math.max(1,hudRight-9)/154);
+ }
  if(touchMode&&follow)updateCamera(0);
  // Avoid dropping whole pixel rows on displays smaller than the render buffer.
  screenCanvas.style.imageRendering=h*devicePixelRatio<H*raster?'auto':'pixelated';
@@ -1516,7 +1550,7 @@ function hud(){
  // Keep the portrait and its original narrow-screen scaling.
  const height=portraitSize,barX=height+4,scale=hudScale;
  const box=10,pitch=box+2,barWidth=(slotLimit-1)*pitch+box,barY=2*(box+1);
- c.save();c.translate(9,W>=270&&W<500?13:9);c.scale(scale,scale);
+ c.save();c.translate(hudX,hudY);c.scale(scale,scale);
  b(0,0,height,height,gold);c.drawImage(portrait,1,1,height-2,height-2);
  drawSlots(barX,box,pitch);
  c.translate(barX,barY);c.scale(1/raster,1/raster);
@@ -1607,7 +1641,8 @@ const veil=document.querySelector('#veil'),sheet=document.querySelector('#sheet'
 // Measure the unscaled menu so even the longest equipment descriptions fit.
 const menuObserver=new ResizeObserver(()=>{
  if(!touchMode||!landscapeQuery.matches||veil.hidden||!sheet.offsetHeight)return;
- sheet.style.setProperty('--fit',Math.min(1,(veil.clientHeight-18)/sheet.offsetHeight));
+ const available=veil.clientHeight-parseFloat(getComputedStyle(veil).paddingTop)-20;
+ sheet.style.setProperty('--fit',Math.min(1,available/sheet.offsetHeight));
 });
 menuObserver.observe(veil);menuObserver.observe(sheet);
 const limitSeconds=1800;
@@ -2059,7 +2094,7 @@ function chooseUpgrade(){
   choices.push([itemImage(w)+'<span><strong>'+(choices.length+1)+'　'+title+'</strong>'+details+'</span>',()=>{equip(w);play();resolveLevels()}]);
  }
  if(choices.length){
-  menu('upgrade','选择强化',slotSummary()+'<br>体力 +6　·　点击或按 '+choices.map((_,i)=>i+1).join(' / '),choices);
+  menu('upgrade','选择强化',slotSummary()+'<br><span style="display:inline;font:inherit;color:inherit">体力 +6　·　点击或按 '+choices.map((_,i)=>i+1).join(' / ')+'</span>',choices);
   for(const el of sheet.querySelectorAll('button'))el.className='card itemCard'
  }
 }
