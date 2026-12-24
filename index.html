@@ -140,6 +140,26 @@ body{overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-
 @media(max-height:540px){#sheet:has(.treasure){padding:10px 10px 14px}#sheet:has(.treasure) h1{font-size:22px}#sheet:has(.treasure) small{display:none}.vault{height:clamp(60px,20dvh,96px)}.prize{height:112px}.prize .face{gap:2px;font-size:13px}.face .itemIcon{width:40px;height:40px}#sheet:has(.treasure) button{margin-top:10px;padding:7px 0}}
 @media(max-height:540px) and (min-width:480px) and (max-width:610px){.treasure.five .prize{width:calc((100% - 24px)/5)}}
 @media(prefers-reduced-motion:reduce){.treasure *,.vault:before,.turn .face:after{animation:none!important}.prize.turn{transform:rotateY(180deg)}}
+.phoneLandscape #controls #hold{width:var(--portrait-size);font-size:0;gap:0;position:relative;inset:auto;justify-self:end}
+.phoneLandscape #hold::before{width:min(22px,75%)}
+.phoneLandscape #hold::after{content:"";position:absolute;inset:-2px min(-2px,calc((100% - 44px)/2))}
+.phoneLandscape #veil{grid-template-rows:minmax(0,1fr);height:100dvh;overflow:hidden}
+.phoneLandscape #sheet{max-height:none;transform:scale(var(--fit,1));-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.phoneLandscape #sheet:has(.loadout) p{overflow:visible}
+.phoneLandscape #sheet:has(.card){
+ width:min(95vw,820px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:10px 14px 14px
+}
+.phoneLandscape #sheet:has(.card)>:is(small,h1,p){grid-column:1/-1;margin:0}
+.phoneLandscape #sheet:has(.card) h1{font-size:22px}
+.phoneLandscape #sheet:has(.card) p{font-size:13px;line-height:1.4}
+.phoneLandscape #sheet button.itemCard{margin:0;gap:8px;padding:8px;min-height:60px}
+.phoneLandscape #sheet button.itemCard:nth-of-type(3):last-child{grid-column:1/-1;width:calc(50% - 3.5px);justify-self:center}
+@media(max-height:380px){
+ .phoneLandscape #sheet:has(.card) small{display:none}
+ .phoneLandscape #sheet:has(.card) h1{grid-column:1;align-self:center}
+ .phoneLandscape #sheet:has(.card) p{grid-column:2;font-size:12px}
+ .phoneLandscape #sheet button.itemCard{padding:5px 7px}
+}
 </style><div id="controls"><button id="hold">暂停</button><time id="countdown" aria-label="剩余时间"></time></div><div id="veil"><section id="sheet"></section></div>
 <style>#heroPhoto{display:block;width:clamp(90px,18vmin,132px);aspect-ratio:1;object-fit:cover;margin:3px auto 17px;border:3px solid #ffdb86;box-shadow:0 0 0 3px #34233c,0 0 0 5px #a76d45,0 0 26px #ffbc4a38}@media(max-height:440px){#sheet:has(#heroPhoto){width:min(94vw,550px);display:grid;grid-template-columns:28% 1fr;align-items:center;column-gap:18px;padding:18px}#heroPhoto{grid-row:1/4;width:90%;max-width:126px;margin:auto}#sheet:has(#heroPhoto) button{grid-column:1/-1}#sheet:has(#heroPhoto) p{margin:3px 0 10px}}</style><script>
 'use strict';
@@ -1396,12 +1416,19 @@ pad.oncontextmenu=e=>e.preventDefault();
 retryBtn.onclick=()=>location.reload();
 function syncPad(){if(!touchMode)return;pad.classList.toggle('dead',!actor.hp);retryBtn.hidden=!!actor.hp;}
 const hudControls=document.getElementById('controls');
-let hudRight;
+const portraitSize=25,landscapeQuery=matchMedia('(orientation:landscape) and (max-height:600px)');
+let hudScale=1;
 function resize(){
  const w=screenCanvas.clientWidth,h=screenCanvas.clientHeight;
  if(!w||!h)return;
- W=clamp(round(360*w/h),1,1280);H=clamp(round(W*h/w),1,474);
- hudRight=Math.floor((hudControls.getBoundingClientRect().left-8)*W/w);
+ const landscape=touchMode&&landscapeQuery.matches;
+ document.documentElement.classList.toggle('phoneLandscape',landscape);
+ W=clamp(round((landscape?288:360)*w/h),1,1280);H=clamp(round(W*h/w),1,474);
+ if(landscape)hudControls.style.setProperty('--portrait-size',portraitSize*w/W+'px');
+ const hudRight=Math.floor((hudControls.getBoundingClientRect().left-8)*W/w);
+ hudScale=Math.min(1,Math.max(1,hudRight-9)/154);
+ if(landscape&&hudScale<1)hudControls.style.setProperty('--portrait-size',portraitSize*hudScale*w/W+'px');
+ if(touchMode&&follow)updateCamera(0);
  // Avoid dropping whole pixel rows on displays smaller than the render buffer.
  screenCanvas.style.imageRendering=h*devicePixelRatio<H*raster?'auto':'pixelated';
 }
@@ -1427,7 +1454,10 @@ function move(dt){
  const walking=p.x!==oldX||p.y!==oldY;
  p.walk=walking?p.walk+dt*pace:0;
  p.frame=walking?1+Math.floor(p.walk/.082)%8:0;
- if(follow){tx=p.x-W/2;ty=p.y-unit(27)-180}
+ updateCamera(dt)
+}
+function updateCamera(dt){
+ if(follow){tx=actor.x-W/2;ty=actor.y-unit(27)-180}
  tx=clamp(tx,0,1600-W);ty=clamp(ty,H/2-200,534-H/2);
  if(follow){X=tx;Y=ty}
  else {X+=(tx-X)*(1-Math.exp(-12*dt));Y+=(ty-Y)*(1-Math.exp(-12*dt))}
@@ -1443,7 +1473,8 @@ function person(x,y){
  if(sprite.naturalWidth)c.drawImage(heroSheet(),actor.frame*96,actor.row*160,96,160,x-18,y-57,36,60)
 }
 resize();addEventListener('resize',resize);
-new ResizeObserver(resize).observe(hudControls);
+const viewObserver=new ResizeObserver(resize);
+viewObserver.observe(hudControls);viewObserver.observe(screenCanvas);
 onkeydown=e=>keys[e.code]=true;onkeyup=e=>keys[e.code]=false;onblur=()=>{keys={};drag=null};
 screenCanvas.onpointerdown=e=>{if(e.pointerType==='touch')return;screenCanvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,X,Y]};
 screenCanvas.onpointermove=e=>{if(drag){follow=false;tx=drag[2]+(drag[0]-e.clientX)*W/screenCanvas.clientWidth;ty=drag[3]+(drag[1]-e.clientY)*H/screenCanvas.clientHeight}};
@@ -1483,7 +1514,7 @@ function drawHeroHealth(u,v){
 function hud(){
  const hp=actor.hp;
  // Keep the portrait and its original narrow-screen scaling.
- const height=25,barX=height+4,scale=Math.min(1,Math.max(1,hudRight-9)/154);
+ const height=portraitSize,barX=height+4,scale=hudScale;
  const box=10,pitch=box+2,barWidth=(slotLimit-1)*pitch+box,barY=2*(box+1);
  c.save();c.translate(9,W>=270&&W<500?13:9);c.scale(scale,scale);
  b(0,0,height,height,gold);c.drawImage(portrait,1,1,height-2,height-2);
@@ -1496,7 +1527,7 @@ function hud(){
  if(!hp&&!finale()){b(0,0,W,H,'#15142799');label('你倒下了',W/2,H/2,18,cream);label(touchMode?'':'按 R 重新开始',W/2,H/2+21,11,gold)}
 }
 const sound=(()=>{
- let ac,out,noise,muted=false,wind,bird=2,impact=-1;
+ let ac,out,noise,muted=false,bird=2,impact=-1;
  const btn=document.createElement('button');btn.id='audioToggle';btn.title='切换音效 (M)';hudControls.prepend(btn);
  function audioState(off){btn.toggleAttribute('data-off',off);btn.textContent=off?'开声音':'静音'}
  audioState(true);
@@ -1506,11 +1537,9 @@ const sound=(()=>{
  freq.value=f;g.gain.value=0;if(st){st.pan.value=pan;g.connect(st).connect(out)}else g.connect(out);
  return {src,freq,vol:g.gain,pan:st?.pan,hiss}
  }
- function loop(type,f){const v=voice(type,f);v.src.start(0,v.hiss?Math.random()*3:0);return v}
  function start(){if(muted||document.hidden)return;
  if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();out=ac.createGain();out.gain.value=.62;const comp=ac.createDynamicsCompressor();comp.threshold.value=-13;out.connect(comp).connect(ac.destination);
  noise=ac.createBuffer(1,ac.sampleRate*4,ac.sampleRate);const data=noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
- wind=loop('noise',920);loop('noise',145).vol.setTargetAtTime(.22,ac.currentTime,.4);
  audioState(false)}if(ac.state!=='running')ac.resume().catch(()=>{})}
  function toggle(){if(!ac){start();return}muted=!muted;audioState(muted);out.gain.setTargetAtTime(muted?0:.62,ac.currentTime,.012);if(!muted)start()}
  btn.onclick=()=>{toggle();btn.blur()};for(const name of ['pointerdown','touchend','keydown'])addEventListener(name,e=>{if(e.target===btn)return;if(e.code==='KeyM'){if(!e.repeat)toggle()}else start()},true);
@@ -1570,12 +1599,17 @@ const sound=(()=>{
     play('noise',450,83,.66,.48,.063,.046);break;
   }
  }
- function tick(){if(!ac||muted||document.hidden)return;const t=ac.currentTime,set=(a,n)=>a?.setTargetAtTime(n,t,.065);
- set(wind.vol,.036+.012*Math.sin(time*.68));set(wind.freq,950+350*Math.sin(time*.4));
+ function tick(){if(!ac||muted||document.hidden)return;
  if(time>bird){bird=time+5+Math.random()*9;let p=Math.random()*1.6-.8,f=2350+Math.random()*750;fx('sine',f,f*1.47,.14,.015,0,p,.04);fx('sine',f*1.38,f*.86,.19,.012,.16,p,.035)}
  } return {tick,hit,fx,weapon}
 })();
 const veil=document.querySelector('#veil'),sheet=document.querySelector('#sheet'),hold=document.querySelector('#hold');
+// Measure the unscaled menu so even the longest equipment descriptions fit.
+const menuObserver=new ResizeObserver(()=>{
+ if(!touchMode||!landscapeQuery.matches||veil.hidden||!sheet.offsetHeight)return;
+ sheet.style.setProperty('--fit',Math.min(1,(veil.clientHeight-18)/sheet.offsetHeight));
+});
+menuObserver.observe(veil);menuObserver.observe(sheet);
 const limitSeconds=1800;
 // Additional XP from the current level to the next, never a cumulative total.
 function xpNeeded(level){
